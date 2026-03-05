@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grok Python 2 — Step-by-Step Guide</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body, #root { height: 100%; }
+  body { background: #0d1117; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hint-new { animation: fadeIn 0.3s ease; }
+  button { transition: opacity 0.15s, background 0.15s; }
+  button:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const MODULES = [
+  {
+    id: 1, title: "Review of Intro to Programming",
+    problems: [
+      {
+        id: "1.1", title: "Maths Mix",
+        description: "Ask the user for two numbers and print their sum and product.",
+        hints: [
+          "Start by collecting two numbers from the user with input(). Remember — input() always returns a string, so you'll need to wrap it with int() to convert it.",
+          "Store each number in its own variable, e.g. num1 and num2. Now you have both values ready to use.",
+          "Use print() twice — once for the sum and once for the product. You can mix strings and variables in a single print() call, e.g. print(num1, 'plus', num2, 'is', num1+num2).",
+          "That's everything! Two inputs, two prints. Check your output matches the expected format."
+        ],
+        solution: `num1 = int(input('Number 1: '))
+num2 = int(input('Number 2: '))
+print(num1, 'plus', num2, 'is', num1+num2)
+print(num1, 'times', num2, 'is', num1*num2)`
+      },
+      {
+        id: "1.2", title: "Robots in a Line!",
+        description: "Check whether a line of text contains a robot — and what kind.",
+        hints: [
+          "Get a line of input and split it into a list of words using .split(). This lets you check for whole words, not substrings.",
+          "Check for 'ROBOT' (all uppercase) first. If it's in the word list, print the big robot message. Then check for 'robot' (all lowercase).",
+          "A medium-sized robot is one where the word 'robot' appears in mixed case (like 'Robot' or 'rObOt'). Create a lowercase version of the line with .lower(), split it, and check for 'robot' in that list.",
+          "Use if / elif / elif / else to handle all four cases in order: big → small → medium → none. Order matters here!"
+        ],
+        solution: `line = input('Line: ')
+words = line.split()
+lower_line = line.lower()
+small_words = lower_line.split()
+if 'ROBOT' in words:
+  print('There is a big robot in the line.')
+elif 'robot' in words:
+  print('There is a small robot in the line.')
+elif 'robot' in small_words:
+  print('There is a medium sized robot in the line.')
+else:
+  print('No robots here.')`
+      },
+      {
+        id: "1.3", title: "Up the Lift",
+        description: "Print each floor level from the current floor to the destination.",
+        hints: [
+          "Get two integers from the user: the current floor and the destination floor.",
+          "Use a for loop with range() to count upward. range(start, stop) is your friend here.",
+          "Watch out: range(a, b) stops before b. To include the destination floor, use range(current, destination + 1).",
+          "Inside the loop, print 'Level' followed by the current loop variable i."
+        ],
+        solution: `current = int(input('Current floor: '))
+destination = int(input('Destination floor: '))
+for i in range(current, destination + 1):
+  print('Level', i)`
+      },
+      {
+        id: "1.4", title: "Guessing Game",
+        description: "Keep asking the user to guess until they get the right answer.",
+        hints: [
+          "Get the first guess from the user before the loop starts — this is called a 'priming read'.",
+          "Use a while loop that continues as long as the guess is wrong. What condition keeps the loop running?",
+          "Inside the loop, print 'Not even close.' and then ask for another guess with input().",
+          "When the loop finishes (the guess was correct), print the success message after the loop."
+        ],
+        solution: `print('What is my favourite food?')
+guess = input('Guess? ')
+while guess != 'electricity':
+  print('Not even close.')
+  guess = input('Guess? ')
+print('You guessed it! Buzzzz')`
+      }
+    ]
+  },
+  {
+    id: 2, title: "Dictionaries",
+    problems: [
+      {
+        id: "2.1", title: "Word2SMS",
+        description: "Convert a word to the phone keypad number sequence.",
+        hints: [
+          "The KEYPAD dictionary is already given to you — it maps uppercase letters to digit characters. Your job is to use it.",
+          "Get a word from the user. Loop over each letter in the word using a for loop.",
+          "For each letter, look it up in the dictionary with KEYPAD[letter]. Build the result either by adding to a string variable or printing each digit directly.",
+          "To print digits on the same line without spaces, use print(digit, end=''). Then add a plain print() at the end to finish the line."
+        ],
+        solution: `KEYPAD = {
+  'A':'2','B':'2','C':'2','D':'3','E':'3',
+  'F':'3','G':'4','H':'4','I':'4','J':'5',
+  'K':'5','L':'5','M':'6','N':'6','O':'6',
+  'P':'7','Q':'7','R':'7','S':'7','T':'8',
+  'U':'8','V':'8','W':'9','X':'9','Y':'9','Z':'9',
+}
+word = input('Enter word: ')
+buttons = ''
+for letter in word:
+  buttons += KEYPAD[letter]
+print(buttons)`
+      },
+      {
+        id: "2.2", title: "Favourite Colour",
+        description: "Build a dictionary of names to favourite colours from user input.",
+        hints: [
+          "Create an empty dictionary: favourites = {}. This will hold your name → colour pairs.",
+          "Use a while loop to keep reading input. An empty line ends input — an empty string is falsy in Python, so while line: works perfectly.",
+          "Each line has two words. Use name, colour = line.split() to unpack them directly, then store: favourites[name] = colour.",
+          "After the loop, iterate over the dictionary with for name in favourites: and print each name and its colour."
+        ],
+        solution: `favourites = {}
+line = input('Name and colour: ')
+while line:
+  name, colour = line.split()
+  favourites[name] = colour
+  line = input('Name and colour: ')
+for name in favourites:
+  print(name, favourites[name])`
+      },
+      {
+        id: "2.3", title: "Car Colours",
+        description: "Count how many cars of each colour appear in the input.",
+        hints: [
+          "Create an empty dictionary cars = {} to store colour counts.",
+          "Read input in a while loop. For each colour entered, you want to add 1 to its count.",
+          "The tricky part: what if it's the first time that colour appears? Use .get() with a default: cars.get(colour, 0) returns 0 if the key doesn't exist yet.",
+          "So: cars[line] = cars.get(line, 0) + 1. After the loop, print each colour and its count."
+        ],
+        solution: `cars = {}
+line = input('Car: ')
+while line:
+  cars[line] = cars.get(line, 0) + 1
+  line = input('Car: ')
+for colour in cars:
+  print('Cars that are ' + colour + ':', cars[colour])`
+      },
+      {
+        id: "2.4", title: "Word Counter",
+        description: "Count how many times each word appears across multiple lines of input.",
+        hints: [
+          "Create an empty counts = {} dictionary. Keep reading lines until an empty one is entered.",
+          "For each line, split it into words and process each word individually.",
+          "For each word, check if it's already in counts. If yes, add 1. If not, set it to 1. Or simply use: counts[word] = counts.get(word, 0) + 1.",
+          "When printing, wrap the dictionary in sorted() to output words alphabetically: for word in sorted(counts)."
+        ],
+        solution: `counts = {}
+line = input('Enter line: ')
+while line:
+  for word in line.split():
+    counts[word] = counts.get(word, 0) + 1
+  line = input('Enter line: ')
+for word in sorted(counts):
+  print(word, counts[word])`
+      }
+    ]
+  },
+  {
+    id: 3, title: "Files",
+    problems: [
+      {
+        id: "3.1", title: "SHOUT Your Orders!",
+        description: "Read a file and print every line in uppercase.",
+        hints: [
+          "Open the file with open('orders.txt') and loop over each line using a for loop.",
+          "Each line from a file includes a newline character at the end. Use .strip() to remove it.",
+          "Chain .upper() onto the stripped line to convert it to uppercase, then print."
+        ],
+        solution: `for line in open('orders.txt'):
+  print(line.strip().upper())`
+      },
+      {
+        id: "3.2", title: "The Dog Wrote It!",
+        description: "Copy a file to a new file, removing any lines that start with 'WOOF!'.",
+        hints: [
+          "You need to open two files: one for reading (letter.txt) and one for writing (fixed.txt). Use open('fixed.txt', 'w') for the output.",
+          "Loop through each line in the input file. Use .startswith('WOOF!') to detect dog lines.",
+          "If the line does NOT start with 'WOOF!', write it to the output file using f.write(line).",
+          "Use a with statement to handle both files automatically — it closes them for you when done."
+        ],
+        solution: `with open('letter.txt') as fin, open('fixed.txt', 'w') as fout:
+  for line in fin:
+    if not line.startswith('WOOF!'):
+      fout.write(line)`
+      },
+      {
+        id: "3.3", title: "Words in a File: color or colour?",
+        description: "Search a file to check whether a specific word appears in it.",
+        hints: [
+          "Get the search word from the user. Create a found = False flag variable.",
+          "Open book.txt and loop over each line. Convert each line to lowercase with .lower() for a case-insensitive search.",
+          "Split the lowercase line into words and check if your search word is in that list. If yes, set found = True.",
+          "After the loop finishes, check the found flag and print the appropriate message."
+        ],
+        solution: `word = input('Word to look for: ')
+found = False
+for line in open('book.txt'):
+  line = line.lower()
+  if word in line.split():
+    found = True
+if found:
+  print(word, "was found in the book.")
+else:
+  print(word, "was not found in the book.")`
+      },
+      {
+        id: "3.4", title: "Waiter! There's an Aardvark in My File!",
+        description: "Find which lines in a file contain all the letters needed to spell 'aardvark'.",
+        hints: [
+          "Use enumerate() when looping over the file to get both a line number and the line: for n, line in enumerate(open('input.txt')).",
+          "You need to check if a line contains enough letters to spell 'aardvark': 3 a's, 2 r's, 1 d, 1 v, 1 k.",
+          "One approach: create a list of the letters in 'aardvark' using list('aardvark'). Loop through each character in the lowercase line and remove matching letters.",
+          "If the list is empty after processing the line, all letters were found! Print 'Aardvark on line' with n+1 (enumerate starts at 0)."
+        ],
+        solution: `for n, line in enumerate(open('input.txt')):
+  letters = list('aardvark')
+  for c in line.lower():
+    if c in letters:
+      letters.remove(c)
+  if not letters:
+    print('Aardvark on line', n + 1)`
+      }
+    ]
+  },
+  {
+    id: 4, title: "More Data Structures",
+    problems: [
+      {
+        id: "4.1", title: "Bombs Away!",
+        description: "Track guesses on a grid using a set, warning about duplicates.",
+        hints: [
+          "Use a set to store coordinates: coords = set(). Sets are perfect here because checking membership is fast.",
+          "Read input in a while loop. For each guess, check if it's already in the set using the in keyword.",
+          "If it's a duplicate, print the warning. If it's new, add it to the set with coords.add(line) and print 'Hit'."
+        ],
+        solution: `coords = set()
+line = input('Guess: ')
+while line:
+  if line in coords:
+    print("You've chosen that square already")
+  else:
+    coords.add(line)
+    print('Hit', line)
+  line = input('Guess: ')`
+      },
+      {
+        id: "4.2", title: "Words in Common",
+        description: "Find words that appear in both an English and a French word list.",
+        hints: [
+          "Create two empty sets: english = set() and french = set().",
+          "Open each file and loop through the words, adding each to the appropriate set. Use .strip() to remove newlines.",
+          "Sets support intersection with the & operator. english & french gives you only the words in both sets.",
+          "Loop over the result and print each common word."
+        ],
+        solution: `english = set()
+french = set()
+for word in open('english.txt'):
+  english.add(word.strip())
+for word in open('french.txt'):
+  french.add(word.strip())
+for word in english & french:
+  print(word)`
+      },
+      {
+        id: "4.3", title: "Monolingual Workplace",
+        description: "Find people who only speak one language.",
+        hints: [
+          "Each input line starts with a language name, followed by people who speak it. Use .split() and take everything from index 1 onward as a set of names.",
+          "Start with the first language's speakers as your initial 'monolingual' set.",
+          "For every subsequent language, use set subtraction (-=) to remove those speakers. Anyone who speaks multiple languages gets removed.",
+          "After all input, check if the set has anyone left. If yes, they're monolingual. If empty, everyone is multilingual."
+        ],
+        solution: `monolingual = None
+line = input('Line: ')
+while line:
+  line = line.split()
+  names = set(line[1:])
+  if monolingual is None:
+    monolingual = names
+  else:
+    monolingual -= names
+  line = input('Line: ')
+if monolingual:
+  for name in monolingual:
+    print(name, 'is monolingual.')
+else:
+  print('Everyone is multilingual!')`
+      },
+      {
+        id: "4.4", title: "Bigram Counter",
+        description: "Count pairs of consecutive words and report those appearing more than once.",
+        hints: [
+          "A bigram is a pair of consecutive words. If your word list is ['the', 'cat', 'sat'], the bigrams are ('the','cat') and ('cat','sat').",
+          "Loop using range(len(words) - 1) so you don't go out of bounds. Create each bigram as a tuple: (words[i], words[i+1]).",
+          "Store bigram counts in a dictionary using .get(bigram, 0) + 1 to safely increment.",
+          "After all input, loop over the dictionary and only print bigrams where the count is greater than 1."
+        ],
+        solution: `counts = {}
+line = input('Line: ')
+while line:
+  words = line.lower().split()
+  for i in range(len(words) - 1):
+    bigram = (words[i], words[i + 1])
+    counts[bigram] = counts.get(bigram, 0) + 1
+  line = input('Line: ')
+for bigram in counts:
+  freq = counts[bigram]
+  if freq > 1:
+    print(' '.join(bigram) + ':', freq)`
+      }
+    ]
+  },
+  {
+    id: 5, title: "Complex Data Structures",
+    problems: [
+      {
+        id: "5.1", title: "X Marks the Trail",
+        description: "Track a moving 'x' on a 2D grid as the user gives directions.",
+        hints: [
+          "Create a 2D grid as a list of lists. Use two nested for loops to fill it with '.' characters.",
+          "Track position with x = y = 0. Mark the start: board[y][x] = 'x'. Print the grid by joining each row: print(''.join(row)).",
+          "Read directions in a while loop. 'right' increases x, 'left' decreases x, 'up' decreases y, 'down' increases y.",
+          "After each direction, update board[y][x] = 'x' and reprint the whole grid."
+        ],
+        solution: `board = []
+gridsize = int(input('Grid size: '))
+for i in range(gridsize):
+  row = []
+  for j in range(gridsize):
+    row.append('.')
+  board.append(row)
+x = y = 0
+board[y][x] = 'x'
+for row in board:
+  print(''.join(row))
+line = input('Direction: ')
+while line:
+  if line.strip() == 'right':
+    x += 1
+  elif line.strip() == 'left':
+    x -= 1
+  elif line.strip() == 'up':
+    y -= 1
+  else:
+    y += 1
+  board[y][x] = 'x'
+  for row in board:
+    print(''.join(row))
+  line = input('Direction: ')`
+      },
+      {
+        id: "5.2", title: "Favourite Dessert",
+        description: "Group voters by their dessert preference.",
+        hints: [
+          "Create an empty desserts = {} dictionary. Keys will be dessert names; values will be lists of voters.",
+          "Each input is in the format name:vote. Use .split(':') to separate the two parts.",
+          "If the dessert already exists in the dictionary, append the voter's name. If not, create a new list: desserts[vote] = [name].",
+          "After input, loop over desserts and print the name, vote count (len(voters)), and the voters joined by spaces."
+        ],
+        solution: `desserts = {}
+line = input('Name:vote ')
+while line:
+  name, vote = line.split(':')
+  if vote in desserts:
+    desserts[vote].append(name)
+  else:
+    desserts[vote] = [name]
+  line = input('Name:vote ')
+for dessert in desserts:
+  voters = desserts[dessert]
+  print(dessert, len(voters), 'vote(s):', ' '.join(voters))`
+      },
+      {
+        id: "5.3", title: "Scissors Paper Rock Lizard Spock!",
+        description: "Determine the winner of an extended rock-paper-scissors game.",
+        hints: [
+          "A nested dictionary stores the rules: the outer key is the winning hand, the inner key is the losing hand, the value is the result message.",
+          "Get two hands from the user. First check if they're equal — that's a tie.",
+          "Check if hand2 is in RULES[hand1]. If yes, hand1 wins — print RULES[hand1][hand2].",
+          "Otherwise, hand2 beats hand1 — print RULES[hand2][hand1]."
+        ],
+        solution: `RULES = {
+  'scissors': {'paper':'Scissors cut Paper','lizard':'Scissors decapitate Lizard'},
+  'paper': {'rock':'Paper covers Rock','spock':'Paper disproves Spock'},
+  'rock': {'lizard':'Rock crushes Lizard','scissors':'Rock breaks Scissors'},
+  'lizard': {'spock':'Lizard poisons Spock','paper':'Lizard eats Paper'},
+  'spock': {'scissors':'Spock melts Scissors','rock':'Spock vaporizes Rock'},
+}
+hand1 = input('Hand 1: ')
+hand2 = input('Hand 2: ')
+if hand1 == hand2:
+  print('Tie')
+elif hand2 in RULES[hand1]:
+  print(RULES[hand1][hand2])
+else:
+  print(RULES[hand2][hand1])`
+      },
+      {
+        id: "5.4", title: "Pride, Prejudice and Jellicle Cats!",
+        description: "Find the top 3 most frequent capitalised words in a novel file.",
+        hints: [
+          "Open the file and loop over every line. For each word, check if word[0].isupper() — capitalised words only.",
+          "Count each capitalised word in a dictionary, incrementing the count each time it appears.",
+          "Convert the dictionary to a list of (count, word) tuples so you can sort by count.",
+          "Sort the list and reverse it (highest first), then print only the top 3 using a slice: by_count[:3]."
+        ],
+        solution: `by_word = {}
+with open('novel.txt') as f:
+  for line in f:
+    for word in line.strip().split():
+      if word[0].isupper():
+        by_word[word] = by_word.get(word, 0) + 1
+by_count = []
+for word in by_word:
+  by_count.append((by_word[word], word))
+by_count.sort()
+by_count.reverse()
+for count, word in by_count[:3]:
+  print(count, word)`
+      }
+    ]
+  },
+  {
+    id: 6, title: "Advanced Files",
+    problems: [
+      {
+        id: "6.1", title: "Aboriginal Languages Translation",
+        description: "Load a dictionary file and translate English sentences word by word.",
+        hints: [
+          "Read the dictionary file line by line. Each line has an English word and translation separated by a comma. Use .split(',').",
+          "Store pairs in a dictionary: wdict[english] = translated.",
+          "For each input sentence, split it into words and look up each word in your dictionary.",
+          "Build a list of translated words, then join them back with spaces using ' '.join(translation)."
+        ],
+        solution: `wdict = {}
+for line in open('dictionary.txt'):
+  english, translated = line.strip().split(',')
+  wdict[english] = translated
+sent = input('English: ')
+while sent:
+  translation = []
+  for word in sent.split():
+    translation.append(wdict[word])
+  print(' '.join(translation))
+  sent = input('English: ')`
+      },
+      {
+        id: "6.2", title: "Multilingual Scrabble Scorer",
+        description: "Score a word using letter values from a custom points file.",
+        hints: [
+          "Open the points file. Each line has a number (value) and a letter. Use .split() to unpack them.",
+          "Store in a dictionary: points[letter.lower()] = int(value). Lowercasing handles case differences.",
+          "Get a word from the user, convert to lowercase, and loop over each letter.",
+          "Add each letter's score from the dictionary to a running total and print the final score."
+        ],
+        solution: `points = {}
+with open('scrabble_letters.txt') as f:
+  for line in f:
+    value, letter = line.strip().split()
+    points[letter.lower()] = int(value)
+word = input('Word: ').lower()
+score = 0
+for letter in word:
+  score += points[letter]
+print(score, 'points')`
+      },
+      {
+        id: "6.3", title: "And the Winner Is…",
+        description: "Look up the director of a winning film using a CSV nominees file.",
+        hints: [
+          "Import csv and open the file. Use csv.DictReader to read it — each row becomes a dictionary with column names as keys.",
+          "Build a nominees dictionary: nominees[row['title']] = row['director(s)'].",
+          "Get the winning title from the user and print the corresponding director."
+        ],
+        solution: `import csv
+nominees = {}
+with open('nominees.csv') as f:
+  for row in csv.DictReader(f):
+    nominees[row['title']] = row['director(s)']
+title = input('Winning title: ')
+print('Congratulations:', nominees[title])`
+      },
+      {
+        id: "6.4", title: "Generate Usernames",
+        description: "Create unique usernames from a class list, handling duplicates.",
+        hints: [
+          "For each name in the file, split into parts. The base username is all parts except the last (surname), joined together.",
+          "Use a set to track seen usernames. If the base username is already taken, add the first letter of the surname.",
+          "If that's also taken, start appending numbers (1, 2, 3...) until you find a unique one.",
+          "Add the final chosen username to the seen set and print it."
+        ],
+        solution: `seen = set()
+with open('classlist.txt') as f:
+  for line in f:
+    names = line.strip().lower().split()
+    username = ''.join(names[:-1])
+    if username in seen:
+      username += names[-1][0]
+      u = username
+      i = 1
+      while u in seen:
+        u = username + str(i)
+        i += 1
+      username = u
+    seen.add(username)
+    print(username)`
+      }
+    ]
+  },
+  {
+    id: 7, title: "Functions",
+    problems: [
+      {
+        id: "7.1", title: "Middle Number",
+        description: "Write a function that returns the middle of three numbers.",
+        hints: [
+          "Define a function find_middle(a, b, c) that takes three parameters.",
+          "The simplest approach: put the three numbers into a list, then sort it.",
+          "A sorted list of three has the smallest at index 0 and largest at index 2. The middle one is at index 1 — return that."
+        ],
+        solution: `def find_middle(a, b, c):
+  nums = [a, b, c]
+  nums.sort()
+  return nums[1]`
+      },
+      {
+        id: "7.2", title: "Den Svensk Funkshun",
+        description: "Transform English text into a Swedish Chef accent using string replacements.",
+        hints: [
+          "Define eng2chef(s) that applies a series of .replace() calls to transform the string.",
+          "Apply longer patterns before shorter overlapping ones to avoid double-replacing.",
+          "The full list: 'tion'→'shun', 'an'→'un', 'v'→'f', 'w'→'v', 'o'→'oo', 'th'→'z', 'i'→'ee', 'c'→'k'.",
+          "At the end, check if the string ends with '!' using .endswith(). If so, swap it for '. bork bork bork!!'."
+        ],
+        solution: `def eng2chef(s):
+  s = s.replace('tion', 'shun')
+  s = s.replace('an', 'un')
+  s = s.replace('v', 'f')
+  s = s.replace('w', 'v')
+  s = s.replace('o', 'oo')
+  s = s.replace('th', 'z')
+  s = s.replace('i', 'ee')
+  s = s.replace('c', 'k')
+  if s.endswith('!'):
+    s = s[:-1] + '. bork bork bork!!'
+  return s`
+      },
+      {
+        id: "7.3", title: "Wordy Numbers",
+        description: "Convert a string of number words into an integer.",
+        hints: [
+          "Create a dictionary mapping word strings to digit characters: {'zero': '0', 'one': '1', ...} up to nine.",
+          "Define words2number(digits) and split the input string into individual words.",
+          "For each word, look it up in your dictionary and concatenate the digit character onto a result string.",
+          "Once you've processed all words, convert the full string to an integer with int() and return it."
+        ],
+        solution: `MAPPING = {
+  'zero':'0','one':'1','two':'2','three':'3','four':'4',
+  'five':'5','six':'6','seven':'7','eight':'8','nine':'9'
+}
+def words2number(digits):
+  num = ''
+  for digit in digits.split():
+    num += MAPPING[digit]
+  return int(num)`
+      },
+      {
+        id: "7.4", title: "What Did Zou Saz?",
+        description: "Swap Y and Z characters in a string (fixing a keyboard mixup).",
+        hints: [
+          "Create a CORRECTIONS dictionary: 'Y'→'Z', 'Z'→'Y', 'y'→'z', 'z'→'y'. Handle both upper and lower case.",
+          "Define fix_yz(msg) and loop over each character in the message.",
+          "For each character, check if it's in CORRECTIONS. If yes, replace it. If not, keep it as-is.",
+          "Build a new list of characters and join them at the end with ''.join(new_msg)."
+        ],
+        solution: `CORRECTIONS = {'Y':'Z','y':'z','Z':'Y','z':'y'}
+def fix_yz(msg):
+  new_msg = []
+  for c in msg:
+    if c in CORRECTIONS:
+      c = CORRECTIONS[c]
+    new_msg.append(c)
+  return ''.join(new_msg)`
+      }
+    ]
+  },
+  {
+    id: 8, title: "Assorted Tricks",
+    problems: [
+      {
+        id: "8.1", title: "Which Karaoke Songs Are Left?",
+        description: "Show the last N songs from a playlist file.",
+        hints: [
+          "Read all songs from songlist.txt into a list, stripping each line.",
+          "Ask the user how many songs remain with int(input(...)).",
+          "Use negative indexing to count from the end. songs[-1] is the last song. Use songs[-(i+1)] in a loop from 0 to n."
+        ],
+        solution: `songs = []
+with open('songlist.txt') as f:
+  for line in f:
+    songs.append(line.strip())
+nsongs = int(input('How many more songs? '))
+for i in range(nsongs):
+  print(songs[-(i + 1)])`
+      },
+      {
+        id: "8.2", title: "Letters in the Letterbox",
+        description: "Report a person's mail items (letters and packages) from a file.",
+        hints: [
+          "Use collections.defaultdict(list) to build a mail dictionary. Each key is a person's name; each value is a list of their items.",
+          "Read the mail file. Each line is person,item — split on ',' and append the item to their list.",
+          "Look up the person. If not in the dictionary, print 'No mail'.",
+          "Count Letters and Packages separately with .count(). Handle three cases: 0 (No Letters), 1 (1 Letter), many (count + 's')."
+        ],
+        solution: `import collections
+mail = collections.defaultdict(list)
+with open('mail.txt') as f:
+  for line in f:
+    person, item = line.strip().split(',')
+    mail[person].append(item)
+person = input('Name: ')
+if person not in mail:
+  print('No mail')
+else:
+  for item in ('Letter', 'Package'):
+    count = mail[person].count(item)
+    if count == 0:
+      print('No', item + 's')
+    elif count == 1:
+      print(1, item)
+    else:
+      print(count, item + 's')`
+      },
+      {
+        id: "8.3", title: "Guess the Multiple of 7",
+        description: "A number guessing game with specific win/lose conditions.",
+        hints: [
+          "Set up counters: nguesses = nmistakes = 0. Use while True: for the main loop.",
+          "Check three conditions in order: is it 42 (win + break)? Is it divisible by 7 but not 42 (Nope, increment nguesses)? Otherwise it's a mistake.",
+          "On a mistake: if nmistakes is already 1 (second mistake), print the message and break. Otherwise print the first mistake message and increment.",
+          "Check if nguesses has reached 10 — print 'No guesses left!' and break. Always print 'That was fun.' after the loop."
+        ],
+        solution: `nguesses = nmistakes = 0
+while True:
+  n = int(input('Guess a multiple of 7: '))
+  if n == 42:
+    print('You won!')
+    break
+  elif n % 7 == 0:
+    print('Nope!')
+  elif nmistakes > 0:
+    print('Another mistake. Too bad.')
+    break
+  else:
+    print("Mistake! That number isn't a multiple of 7.")
+    nmistakes += 1
+  nguesses += 1
+  if nguesses == 10:
+    print('No guesses left!')
+    break
+print('That was fun.')`
+      },
+      {
+        id: "8.4", title: "Trending #Hashtags",
+        description: "Count hashtag frequencies from a stream of tweets.",
+        hints: [
+          "Use collections.defaultdict(int) to count hashtags. Use while True: for the loop, breaking on an empty line.",
+          "For each tweet, split into words. A hashtag word starts with '#' — check word[0] == '#'.",
+          "Normalise each hashtag: .lower() and .rstrip(string.punctuation). Remember to import string.",
+          "After the loop, print each hashtag and its frequency."
+        ],
+        solution: `import collections, string
+hashtags = collections.defaultdict(int)
+while True:
+  line = input('Tweet: ')
+  if not line:
+    break
+  for word in line.split():
+    if word[0] == '#':
+      hashtag = word.lower().rstrip(string.punctuation)
+      hashtags[hashtag] += 1
+for hashtag, freq in hashtags.items():
+  print(hashtag, freq)`
+      }
+    ]
+  }
+];
+
+const TOTAL_PROBLEMS = MODULES.reduce((a, m) => a + m.problems.length, 0);
+
+function App() {
+  const [activeModule, setActiveModule] = useState(0);
+  const [activeProblem, setActiveProblem] = useState(0);
+  const [hintsRevealed, setHintsRevealed] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const [completed, setCompleted] = useState(new Set());
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
+  const mod = MODULES[activeModule];
+  const prob = mod.problems[activeProblem];
+
+  const goTo = (mIdx, pIdx) => {
+    setActiveModule(mIdx);
+    setActiveProblem(pIdx);
+    setHintsRevealed(0);
+    setShowSolution(false);
+  };
+
+  const revealHint = () => {
+    if (hintsRevealed < prob.hints.length) setHintsRevealed(h => h + 1);
+  };
+
+  const revealSolution = () => {
+    setShowSolution(true);
+    setCompleted(prev => new Set([...prev, prob.id]));
+  };
+
+  const goNext = () => {
+    if (activeProblem < mod.problems.length - 1) goTo(activeModule, activeProblem + 1);
+    else if (activeModule < MODULES.length - 1) goTo(activeModule + 1, 0);
+  };
+
+  const hasNext = activeProblem < mod.problems.length - 1 || activeModule < MODULES.length - 1;
+  const allHints = hintsRevealed >= prob.hints.length;
+  const canShowSolution = hintsRevealed > 0 || allHints;
+
+  const pct = Math.round((completed.size / TOTAL_PROBLEMS) * 100);
+
+  const S = {
+    app: { display:'flex', height:'100vh', fontFamily:"'Courier New',monospace", background:'#0d1117', color:'#c9d1d9', overflow:'hidden' },
+    sidebar: { width: sidebarOpen ? '250px' : '0', flexShrink:0, background:'#161b22', borderRight:'1px solid #21262d', overflowY:'auto', overflowX:'hidden', transition:'width 0.25s ease', display:'flex', flexDirection:'column' },
+    sidebarInner: { minWidth:'250px' },
+    logo: { padding:'16px', borderBottom:'1px solid #21262d', background:'#0d1117' },
+    logoTitle: { fontSize:'12px', color:'#58a6ff', letterSpacing:'0.12em', textTransform:'uppercase', marginBottom:'3px' },
+    logoSub: { fontSize:'12px', color:'#8b949e', fontFamily:'system-ui,sans-serif' },
+    modLabel: { padding:'10px 16px 4px', fontSize:'10px', color:'#58a6ff', letterSpacing:'0.1em', textTransform:'uppercase', fontWeight:700, fontFamily:'system-ui,sans-serif' },
+    probBtn: (active, done) => ({
+      display:'flex', alignItems:'flex-start', gap:'8px', width:'100%',
+      padding:'7px 14px 7px 24px', background: active ? '#1f6feb18' : 'transparent',
+      border:'none', borderLeft: active ? '2px solid #58a6ff' : '2px solid transparent',
+      color: active ? '#58a6ff' : done ? '#3fb950' : '#8b949e',
+      cursor:'pointer', textAlign:'left', fontSize:'12px', fontFamily:'inherit', lineHeight:'1.35'
+    }),
+    progress: { padding:'12px 16px', borderTop:'1px solid #21262d', background:'#0d1117', marginTop:'auto' },
+    main: { flex:1, overflow:'hidden', display:'flex', flexDirection:'column' },
+    topbar: { padding:'12px 20px', borderBottom:'1px solid #21262d', background:'#161b22', display:'flex', alignItems:'center', gap:'10px', flexShrink:0 },
+    toggleBtn: { background:'transparent', border:'1px solid #30363d', color:'#8b949e', borderRadius:'5px', padding:'4px 8px', cursor:'pointer', fontSize:'13px', fontFamily:'inherit' },
+    body: { flex:1, overflowY:'auto', padding:'24px 28px' },
+    card: { background:'#161b22', border:'1px solid #30363d', borderRadius:'8px', padding:'16px 20px', marginBottom:'20px' },
+    sectionLabel: { fontSize:'10px', color:'#8b949e', letterSpacing:'0.12em', textTransform:'uppercase', marginBottom:'10px', fontFamily:'system-ui,sans-serif' },
+    hintBox: (isNew) => ({
+      display:'flex', gap:'12px', marginBottom:'10px',
+      background:'#161b22', border:'1px solid #21262d',
+      borderLeft: `3px solid ${isNew ? '#f0883e' : '#3fb950'}`,
+      borderRadius:'0 8px 8px 0', padding:'12px 14px',
+      ...(isNew ? { animation:'fadeIn 0.3s ease' } : {})
+    }),
+    hintNum: (isNew) => ({
+      flexShrink:0, width:'20px', height:'20px', borderRadius:'50%',
+      background: isNew ? '#f0883e18' : '#3fb95018',
+      border: `1px solid ${isNew ? '#f0883e' : '#3fb950'}`,
+      color: isNew ? '#f0883e' : '#3fb950',
+      display:'flex', alignItems:'center', justifyContent:'center',
+      fontSize:'10px', fontWeight:700
+    }),
+    hintText: { fontSize:'13px', color:'#c9d1d9', lineHeight:'1.65', fontFamily:'system-ui,sans-serif' },
+    btn: (variant) => {
+      const v = {
+        hint: { border:'1px solid #f0883e', color:'#f0883e', background:'transparent' },
+        solution: { border:'1px solid #238636', color:'#fff', background:'#238636' },
+        next: { border:'none', color:'#fff', background:'#1f6feb' }
+      }[variant];
+      return { ...v, padding:'9px 18px', borderRadius:'6px', cursor:'pointer', fontSize:'13px', fontFamily:'inherit', display:'inline-flex', alignItems:'center', gap:'7px' };
+    },
+    codeWrap: { background:'#0d1117', border:'1px solid #30363d', borderRadius:'8px', overflow:'hidden' },
+    codeBar: { background:'#161b22', padding:'8px 14px', borderBottom:'1px solid #21262d', display:'flex', alignItems:'center', gap:'7px' },
+    dot: (c) => ({ width:'9px', height:'9px', borderRadius:'50%', background:c, display:'inline-block' }),
+    pre: { margin:0, padding:'18px', fontSize:'12.5px', lineHeight:'1.75', color:'#e6edf3', overflowX:'auto', tabSize:2 }
+  };
+
+  return (
+    <div style={S.app}>
+      {/* Sidebar */}
+      <div style={S.sidebar}>
+        <div style={S.sidebarInner}>
+          <div style={S.logo}>
+            <div style={S.logoTitle}>🐍 Grok Python 2</div>
+            <div style={S.logoSub}>Step-by-Step Guide</div>
+          </div>
+          <div style={{padding:'6px 0'}}>
+            {MODULES.map((m, mIdx) => (
+              <div key={m.id}>
+                <div style={S.modLabel}>{m.id}. {m.title}</div>
+                {m.problems.map((p, pIdx) => {
+                  const active = activeModule === mIdx && activeProblem === pIdx;
+                  const done = completed.has(p.id);
+                  return (
+                    <button key={p.id} style={S.probBtn(active, done)} onClick={() => goTo(mIdx, pIdx)}>
+                      <span style={{fontSize:'9px', paddingTop:'2px', flexShrink:0}}>{done ? '✓' : '○'}</span>
+                      <span>{p.id} {p.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          <div style={S.progress}>
+            <div style={{fontSize:'11px', color:'#8b949e', marginBottom:'6px', fontFamily:'system-ui,sans-serif'}}>
+              {completed.size} / {TOTAL_PROBLEMS} solved ({pct}%)
+            </div>
+            <div style={{height:'4px', background:'#21262d', borderRadius:'2px'}}>
+              <div style={{height:'100%', width:`${pct}%`, background:'linear-gradient(90deg,#238636,#3fb950)', borderRadius:'2px', transition:'width 0.4s ease'}} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div style={S.main}>
+        {/* Topbar */}
+        <div style={S.topbar}>
+          <button style={S.toggleBtn} onClick={() => setSidebarOpen(o => !o)} title="Toggle sidebar">
+            {sidebarOpen ? '◀' : '▶'}
+          </button>
+          <span style={{fontSize:'11px', color:'#58a6ff'}}>Module {mod.id}</span>
+          <span style={{color:'#30363d'}}>›</span>
+          <span style={{fontSize:'13px', color:'#e6edf3', fontWeight:700}}>{prob.id} — {prob.title}</span>
+          <span style={{marginLeft:'auto', fontSize:'11px', color:'#8b949e', fontFamily:'system-ui,sans-serif'}}>
+            {hintsRevealed}/{prob.hints.length} hints
+          </span>
+        </div>
+
+        {/* Body */}
+        <div style={S.body}>
+          {/* Task */}
+          <div style={S.card}>
+            <div style={S.sectionLabel}>📋 Task</div>
+            <div style={{fontSize:'14px', color:'#e6edf3', lineHeight:'1.6', fontFamily:'system-ui,sans-serif'}}>{prob.description}</div>
+          </div>
+
+          {/* Hints section */}
+          <div style={{marginBottom:'20px'}}>
+            <div style={S.sectionLabel}>💡 Hints</div>
+            {hintsRevealed === 0 && (
+              <div style={{border:'1px dashed #30363d', borderRadius:'8px', padding:'18px', textAlign:'center', color:'#8b949e', fontSize:'13px', fontFamily:'system-ui,sans-serif'}}>
+                Give it a go first! Reveal a hint when you need a nudge.
+              </div>
+            )}
+            {prob.hints.slice(0, hintsRevealed).map((hint, idx) => (
+              <div key={idx} style={S.hintBox(idx === hintsRevealed - 1)}>
+                <div style={S.hintNum(idx === hintsRevealed - 1)}>{idx + 1}</div>
+                <div style={S.hintText}>{hint}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Buttons */}
+          {!showSolution && (
+            <div style={{display:'flex', gap:'10px', flexWrap:'wrap', marginBottom:'20px'}}>
+              {!allHints && (
+                <button style={S.btn('hint')} onClick={revealHint}>
+                  💡 Hint {hintsRevealed + 1} of {prob.hints.length}
+                </button>
+              )}
+              {canShowSolution && (
+                <button style={S.btn('solution')} onClick={revealSolution}>
+                  ✓ Show Solution
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Solution */}
+          {showSolution && (
+            <div>
+              <div style={S.sectionLabel}>✅ Solution</div>
+              <div style={S.codeWrap}>
+                <div style={S.codeBar}>
+                  <span style={S.dot('#ff5f57')} />
+                  <span style={S.dot('#febc2e')} />
+                  <span style={S.dot('#28c840')} />
+                  <span style={{marginLeft:'8px', fontSize:'11px', color:'#8b949e'}}>solution.py</span>
+                </div>
+                <pre style={S.pre}><code>{prob.solution}</code></pre>
+              </div>
+              {hasNext && (
+                <div style={{marginTop:'16px', textAlign:'right'}}>
+                  <button style={S.btn('next')} onClick={goNext}>Next Problem →</button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
